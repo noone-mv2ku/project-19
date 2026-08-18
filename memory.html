@@ -1,0 +1,1858 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>PROJECT 19 // MEMORY.EXE</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+}
+
+body {
+    background:
+        radial-gradient(
+            circle at center,
+            #101a22 0%,
+            #080d12 45%,
+            #030609 100%
+        );
+
+    color: #c9d1d9;
+
+    font-family:
+        "Courier New",
+        monospace;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    overflow: hidden;
+}
+
+/* CRT */
+
+body::before {
+    content: "";
+
+    position: fixed;
+    inset: 0;
+
+    pointer-events: none;
+
+    background:
+        repeating-linear-gradient(
+            to bottom,
+            rgba(255,255,255,.025) 0px,
+            rgba(255,255,255,.025) 1px,
+            transparent 2px,
+            transparent 4px
+        );
+
+    z-index: 100;
+}
+
+body::after {
+    content: "";
+
+    position: fixed;
+    inset: 0;
+
+    pointer-events: none;
+
+    box-shadow:
+        inset 0 0 120px rgba(0,180,255,.08);
+
+    z-index: 99;
+}
+
+
+/* =====================================================
+   WINDOW
+===================================================== */
+
+.container {
+    width: min(94%, 900px);
+}
+
+.window {
+    background: #0d1117;
+
+    border: 1px solid #30363d;
+
+    border-radius: 10px;
+
+    box-shadow:
+        0 20px 70px rgba(0,0,0,.75),
+        0 0 40px rgba(0,150,255,.08);
+
+    overflow: hidden;
+}
+
+
+/* =====================================================
+   TITLE BAR
+===================================================== */
+
+.titlebar {
+    height: 38px;
+
+    display: flex;
+    align-items: center;
+
+    padding: 0 12px;
+
+    background:
+        linear-gradient(
+            #202830,
+            #11171d
+        );
+
+    border-bottom: 1px solid #30363d;
+}
+
+.title {
+    flex: 1;
+
+    color: #9aa7b3;
+
+    font-size: 13px;
+}
+
+.buttons {
+    display: flex;
+
+    gap: 5px;
+}
+
+.win-button {
+    width: 22px;
+    height: 18px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    color: #8b949e;
+
+    border: 1px solid #30363d;
+
+    border-radius: 3px;
+
+    font-size: 11px;
+}
+
+
+/* =====================================================
+   CONTENT
+===================================================== */
+
+.content {
+    padding: 24px;
+}
+
+h1 {
+    color: #58a6ff;
+
+    font-size: 23px;
+
+    margin-top: 0;
+
+    text-shadow:
+        0 0 10px rgba(88,166,255,.35);
+}
+
+h2 {
+    color: #58a6ff;
+
+    font-size: 18px;
+}
+
+p {
+    line-height: 1.5;
+}
+
+.green {
+    color: #39ff88;
+}
+
+.yellow {
+    color: #f1e05a;
+}
+
+.red {
+    color: #f85149;
+}
+
+.blue {
+    color: #58a6ff;
+}
+
+.dim {
+    color: #6e7681;
+}
+
+
+/* =====================================================
+   TERMINAL
+===================================================== */
+
+.terminal {
+    background: #05080b;
+
+    border: 1px solid #30363d;
+
+    border-radius: 6px;
+
+    padding: 15px;
+
+    margin-bottom: 18px;
+
+    box-shadow:
+        inset 0 0 25px rgba(0,0,0,.8);
+}
+
+.terminal-line {
+    margin: 5px 0;
+}
+
+
+/* =====================================================
+   GAME HUD
+===================================================== */
+
+.hud {
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, 1fr);
+
+    gap: 8px;
+
+    margin-bottom: 10px;
+}
+
+.hud-box {
+    background: #080c10;
+
+    border: 1px solid #30363d;
+
+    padding: 8px;
+
+    border-radius: 4px;
+
+    font-size: 11px;
+
+    color: #6e7681;
+}
+
+.hud-value {
+    display: block;
+
+    color: #39ff88;
+
+    margin-top: 4px;
+
+    font-size: 14px;
+}
+
+
+/* =====================================================
+   GAME AREA
+===================================================== */
+
+#gameArea {
+    position: relative;
+
+    width: 100%;
+
+    height: 430px;
+
+    background:
+        radial-gradient(
+            circle at center,
+            rgba(20,50,70,.35),
+            rgba(3,7,10,.98)
+        );
+
+    border: 1px solid #30363d;
+
+    border-radius: 6px;
+
+    overflow: hidden;
+
+    cursor: crosshair;
+
+    box-shadow:
+        inset 0 0 45px rgba(0,100,150,.08);
+}
+
+
+/* GRID */
+
+#gameArea::before {
+    content: "";
+
+    position: absolute;
+
+    inset: 0;
+
+    background-image:
+        linear-gradient(
+            rgba(88,166,255,.035) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            90deg,
+            rgba(88,166,255,.035) 1px,
+            transparent 1px
+        );
+
+    background-size: 35px 35px;
+
+    pointer-events: none;
+}
+
+
+/* =====================================================
+   TARGETS
+===================================================== */
+
+.target {
+    position: absolute;
+
+    width: 44px;
+    height: 44px;
+
+    border-radius: 50%;
+
+    background:
+        radial-gradient(
+            circle,
+            #ffffff 0%,
+            #79d6ff 20%,
+            #208ed0 45%,
+            rgba(0,100,200,.15) 68%,
+            transparent 72%
+        );
+
+    box-shadow:
+        0 0 10px #58a6ff,
+        0 0 25px rgba(88,166,255,.65);
+
+    cursor: crosshair;
+
+    z-index: 10;
+
+    animation:
+        targetPulse .7s infinite alternate,
+        targetAppear .18s ease;
+}
+
+.target::after {
+    content: "";
+
+    position: absolute;
+
+    inset: 9px;
+
+    border: 1px solid white;
+
+    border-radius: 50%;
+}
+
+
+/* Fake */
+
+.fake {
+    background:
+        radial-gradient(
+            circle,
+            #ffaaaa 0%,
+            #f85149 30%,
+            #8d1515 52%,
+            rgba(150,0,0,.15) 70%,
+            transparent 72%
+        );
+
+    box-shadow:
+        0 0 10px #f85149,
+        0 0 25px rgba(248,81,73,.5);
+}
+
+
+/* Moving target */
+
+.moving {
+    animation:
+        targetPulse .45s infinite alternate,
+        targetAppear .18s ease,
+        drift 1s infinite alternate ease-in-out;
+}
+
+@keyframes targetPulse {
+
+    from {
+        transform: scale(.87);
+        opacity: .75;
+    }
+
+    to {
+        transform: scale(1.08);
+        opacity: 1;
+    }
+
+}
+
+@keyframes targetAppear {
+
+    from {
+        transform: scale(0);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+}
+
+@keyframes drift {
+
+    from {
+        margin-left: -12px;
+        margin-top: -8px;
+    }
+
+    to {
+        margin-left: 12px;
+        margin-top: 8px;
+    }
+
+}
+
+
+/* =====================================================
+   MESSAGE
+===================================================== */
+
+#gameMessage {
+    min-height: 20px;
+
+    font-size: 12px;
+}
+
+
+/* =====================================================
+   BUTTON
+===================================================== */
+
+button {
+    padding: 10px 22px;
+
+    color: white;
+
+    background:
+        linear-gradient(
+            #2678b8,
+            #12517e
+        );
+
+    border: 1px solid #3d8dcc;
+
+    border-radius: 5px;
+
+    font-family: monospace;
+
+    font-weight: bold;
+
+    cursor: pointer;
+
+    box-shadow:
+        inset 0 1px rgba(255,255,255,.2),
+        0 0 10px rgba(30,120,200,.15);
+
+    transition: .15s;
+}
+
+button:hover {
+    background:
+        linear-gradient(
+            #348bd0,
+            #176292
+        );
+
+    transform: translateY(-1px);
+}
+
+
+/* =====================================================
+   CODE
+===================================================== */
+
+.code {
+    display: inline-block;
+
+    margin: 20px 0;
+
+    padding: 16px 30px;
+
+    color: #39ff88;
+
+    background: #05080b;
+
+    border: 1px solid #39ff88;
+
+    border-radius: 6px;
+
+    font-size: 28px;
+
+    letter-spacing: 7px;
+
+    text-shadow:
+        0 0 10px rgba(57,255,136,.5);
+
+    box-shadow:
+        0 0 20px rgba(57,255,136,.18);
+}
+
+
+/* =====================================================
+   RESULT
+===================================================== */
+
+#result {
+    text-align: center;
+
+    animation:
+        reveal .8s ease;
+}
+
+@keyframes reveal {
+
+    from {
+        opacity: 0;
+        transform: scale(.85);
+        filter: blur(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+        filter: blur(0);
+    }
+
+}
+
+
+/* =====================================================
+   EFFECTS
+===================================================== */
+
+.flash {
+    animation:
+        screenFlash .18s;
+}
+
+@keyframes screenFlash {
+
+    50% {
+        box-shadow:
+            inset 0 0 60px rgba(57,255,136,.15);
+    }
+
+}
+
+.shake {
+    animation:
+        shake .25s;
+}
+
+@keyframes shake {
+
+    25% {
+        transform: translateX(-4px);
+    }
+
+    50% {
+        transform: translateX(4px);
+    }
+
+    75% {
+        transform: translateX(-3px);
+    }
+
+}
+
+
+/* =====================================================
+   HIDDEN
+===================================================== */
+
+.hidden {
+    display: none !important;
+}
+
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media(max-width:650px) {
+
+    .content {
+        padding: 15px;
+    }
+
+    #gameArea {
+        height: 390px;
+    }
+
+    .hud {
+        grid-template-columns:
+            repeat(2, 1fr);
+    }
+
+    .code {
+        font-size: 23px;
+        letter-spacing: 5px;
+    }
+
+}
+</style>
+</head>
+
+
+<body>
+
+<div class="container">
+
+<div class="window">
+
+
+<!-- =====================================================
+     TITLE BAR
+===================================================== -->
+
+<div class="titlebar">
+
+    <div class="title">
+        PROJECT_19 // MEMORY.EXE
+    </div>
+
+    <div class="buttons">
+
+        <div class="win-button">−</div>
+        <div class="win-button">□</div>
+        <div class="win-button">×</div>
+
+    </div>
+
+</div>
+
+
+<div class="content">
+
+
+<!-- =====================================================
+     INTRO
+===================================================== -->
+
+<div id="intro">
+
+    <h1>
+        [ MEMORY.EXE ]
+    </h1>
+
+    <div class="terminal">
+
+        <div class="terminal-line green">
+            > EXTERNAL PROGRAM LOADED
+        </div>
+
+        <div class="terminal-line">
+            > MEMORY TEST v2.19
+        </div>
+
+        <div class="terminal-line">
+            > DIFFICULTY:
+            <span class="yellow">
+                ADAPTIVE
+            </span>
+        </div>
+
+        <div class="terminal-line">
+            > TARGETS:
+            <span class="yellow">
+                8
+            </span>
+        </div>
+
+        <div class="terminal-line red">
+            > WARNING: DECOYS MAY APPEAR.
+        </div>
+
+        <div class="terminal-line dim">
+            > Human reaction required.
+        </div>
+
+    </div>
+
+    <p>
+        Find the real targets.
+    </p>
+
+    <p>
+        Some targets are fake.
+        <br>
+        Some targets move.
+        <br>
+        The test gets harder.
+    </p>
+
+    <p class="dim">
+        Pressing a red target counts as a mistake.
+    </p>
+
+    <button onclick="startGame()">
+        ▶ RUN MEMORY.EXE
+    </button>
+
+</div>
+
+
+<!-- =====================================================
+     GAME
+===================================================== -->
+
+<div id="game" class="hidden">
+
+
+    <div class="hud">
+
+        <div class="hud-box">
+            ROUND
+
+            <span
+                id="round"
+                class="hud-value"
+            >
+                0 / 8
+            </span>
+        </div>
+
+
+        <div class="hud-box">
+            SCORE
+
+            <span
+                id="score"
+                class="hud-value"
+            >
+                0
+            </span>
+        </div>
+
+
+        <div class="hud-box">
+            MISTAKES
+
+            <span
+                id="mistakes"
+                class="hud-value"
+            >
+                0
+            </span>
+        </div>
+
+
+        <div class="hud-box">
+            TIME
+
+            <span
+                id="timer"
+                class="hud-value"
+            >
+                0.00
+            </span>
+        </div>
+
+    </div>
+
+
+    <div id="gameArea"></div>
+
+
+    <p
+        id="gameMessage"
+        class="dim"
+    >
+        Initializing target...
+    </p>
+
+</div>
+
+
+<!-- =====================================================
+     RESULT
+===================================================== -->
+
+<div
+    id="result"
+    class="hidden"
+>
+
+    <div class="terminal">
+
+        <div class="terminal-line">
+            > MEMORY TEST COMPLETE
+        </div>
+
+        <div class="terminal-line green">
+            > ALL REQUIRED TARGETS ACQUIRED
+        </div>
+
+        <br>
+
+        <div class="terminal-line">
+            SCORE:
+            <span id="finalScore">
+                --
+            </span>
+        </div>
+
+        <div class="terminal-line">
+            ACCURACY:
+            <span id="accuracy">
+                --
+            </span>
+        </div>
+
+        <div class="terminal-line">
+            AVG REACTION:
+            <span id="reaction">
+                --
+            </span>
+        </div>
+
+        <div class="terminal-line">
+            MISTAKES:
+            <span id="finalMistakes">
+                --
+            </span>
+        </div>
+
+        <br>
+
+        <div class="terminal-line">
+            > ANALYZING PERFORMANCE...
+        </div>
+
+        <div class="terminal-line green">
+            > ACCESS CODE GENERATED.
+        </div>
+
+    </div>
+
+
+    <p class="dim">
+        YOUR ACCESS CODE:
+    </p>
+
+
+    <div
+        id="generatedCode"
+        class="code"
+    >
+        ----
+    </div>
+
+
+    <p class="yellow">
+        Memorize this code.
+    </p>
+
+    <p class="dim">
+        Return to PROJECT_19 and enter it.
+    </p>
+
+
+    <button onclick="location.href='index.html'">
+        ← RETURN TO PROJECT 19
+    </button>
+
+</div>
+
+
+</div>
+</div>
+</div>
+
+
+<script>
+
+/* =========================================================
+   AUDIO
+========================================================= */
+
+let audioContext;
+
+
+function initAudio() {
+
+    if (!audioContext) {
+
+        audioContext =
+            new (
+                window.AudioContext ||
+                window.webkitAudioContext
+            )();
+
+    }
+
+    if (
+        audioContext.state === "suspended"
+    ) {
+
+        audioContext.resume();
+
+    }
+
+}
+
+
+/* Soft Windows-ish click */
+
+function softTone(
+    frequency,
+    duration = .08,
+    volume = .035
+) {
+
+    initAudio();
+
+    const oscillator =
+        audioContext.createOscillator();
+
+    const gain =
+        audioContext.createGain();
+
+    oscillator.type = "sine";
+
+    oscillator.frequency.value =
+        frequency;
+
+    gain.gain.setValueAtTime(
+        volume,
+        audioContext.currentTime
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
+        .001,
+        audioContext.currentTime + duration
+    );
+
+    oscillator.connect(gain);
+
+    gain.connect(
+        audioContext.destination
+    );
+
+    oscillator.start();
+
+    oscillator.stop(
+        audioContext.currentTime + duration
+    );
+
+}
+
+
+/* Good hit */
+
+function hitSound() {
+
+    softTone(
+        620,
+        .09,
+        .045
+    );
+
+    setTimeout(
+        () =>
+            softTone(
+                880,
+                .13,
+                .035
+            ),
+        70
+    );
+
+}
+
+
+/* Fake target */
+
+function missSound() {
+
+    softTone(
+        180,
+        .12,
+        .045
+    );
+
+    setTimeout(
+        () =>
+            softTone(
+                120,
+                .15,
+                .03
+            ),
+        80
+    );
+
+}
+
+
+/* Complete */
+
+function successSound() {
+
+    const notes = [
+        523,
+        659,
+        784,
+        1046
+    ];
+
+    notes.forEach(
+        (note, index) => {
+
+            setTimeout(
+                () =>
+                    softTone(
+                        note,
+                        .25,
+                        .04
+                    ),
+                index * 120
+            );
+
+        }
+    );
+
+}
+
+
+/* =========================================================
+   GAME VARIABLES
+========================================================= */
+
+const TOTAL_ROUNDS = 8;
+
+let round = 0;
+
+let score = 0;
+
+let mistakes = 0;
+
+let reactionTimes = [];
+
+let roundStart = 0;
+
+let timerInterval;
+
+let target;
+
+let fakeTarget;
+
+let targetTimeout;
+
+
+/* =========================================================
+   START
+========================================================= */
+
+function startGame() {
+
+    initAudio();
+
+    softTone(
+        600,
+        .12
+    );
+
+    document
+        .getElementById(
+            "intro"
+        )
+        .classList.add(
+            "hidden"
+        );
+
+    document
+        .getElementById(
+            "game"
+        )
+        .classList.remove(
+            "hidden"
+        );
+
+    round = 0;
+
+    score = 0;
+
+    mistakes = 0;
+
+    reactionTimes = [];
+
+    updateHUD();
+
+    startTimer();
+
+    setTimeout(
+        nextRound,
+        500
+    );
+
+}
+
+
+/* =========================================================
+   TIMER
+========================================================= */
+
+function startTimer() {
+
+    timerInterval =
+        setInterval(
+            () => {
+
+                const elapsed =
+                    (
+                        performance.now() -
+                        roundStart
+                    ) / 1000;
+
+                document
+                    .getElementById(
+                        "timer"
+                    )
+                    .textContent =
+                    elapsed.toFixed(2);
+
+            },
+            20
+        );
+
+}
+
+
+/* =========================================================
+   NEXT ROUND
+========================================================= */
+
+function nextRound() {
+
+    clearTargets();
+
+    round++;
+
+    updateHUD();
+
+
+    if (
+        round >
+        TOTAL_ROUNDS
+    ) {
+
+        finishGame();
+
+        return;
+
+    }
+
+
+    const area =
+        document.getElementById(
+            "gameArea"
+        );
+
+
+    /*
+        Difficulty increases with round.
+    */
+
+    const size =
+        Math.max(
+            22,
+            46 - round * 3
+        );
+
+
+    const lifetime =
+        Math.max(
+            650,
+            1500 - round * 90
+        );
+
+
+    /*
+        Later rounds have higher chance
+        of a fake target.
+    */
+
+    const fakeChance =
+        round >= 3
+            ? .25 + round * .035
+            : 0;
+
+
+    createTarget(
+        area,
+        size
+    );
+
+
+    if (
+        Math.random() <
+        fakeChance
+    ) {
+
+        createFakeTarget(
+            area,
+            size
+        );
+
+    }
+
+
+    roundStart =
+        performance.now();
+
+
+    document
+        .getElementById(
+            "gameMessage"
+        )
+        .textContent =
+        round >= 6
+            ? "WARNING: TARGET INSTABILITY"
+            : "REAL TARGET DETECTED";
+
+
+    /*
+        If the player doesn't click
+        in time, they lose the round.
+    */
+
+    targetTimeout =
+        setTimeout(
+            () => {
+
+                mistakes++;
+
+                missSound();
+
+                document
+                    .getElementById(
+                        "gameMessage"
+                    )
+                    .textContent =
+                    "TARGET LOST.";
+
+                setTimeout(
+                    nextRound,
+                    300
+                );
+
+            },
+            lifetime
+        );
+
+}
+
+
+/* =========================================================
+   CREATE REAL TARGET
+========================================================= */
+
+function createTarget(
+    area,
+    size
+) {
+
+    target =
+        document.createElement(
+            "div"
+        );
+
+    target.className =
+        "target";
+
+
+    target.style.width =
+        size + "px";
+
+    target.style.height =
+        size + "px";
+
+
+    const padding = 10;
+
+
+    const maxX =
+        area.clientWidth -
+        size -
+        padding;
+
+    const maxY =
+        area.clientHeight -
+        size -
+        padding;
+
+
+    target.style.left =
+        (
+            padding +
+            Math.random() *
+            maxX
+        ) + "px";
+
+
+    target.style.top =
+        (
+            padding +
+            Math.random() *
+            maxY
+        ) + "px";
+
+
+    /*
+        Later rounds move.
+    */
+
+    if (
+        round >= 5
+    ) {
+
+        target.classList.add(
+            "moving"
+        );
+
+    }
+
+
+    target.addEventListener(
+        "click",
+        hitTarget
+    );
+
+
+    area.appendChild(
+        target
+    );
+
+}
+
+
+/* =========================================================
+   CREATE FAKE
+========================================================= */
+
+function createFakeTarget(
+    area,
+    size
+) {
+
+    fakeTarget =
+        document.createElement(
+            "div"
+        );
+
+    fakeTarget.className =
+        "target fake";
+
+
+    fakeTarget.style.width =
+        size + "px";
+
+    fakeTarget.style.height =
+        size + "px";
+
+
+    const padding = 10;
+
+
+    const maxX =
+        area.clientWidth -
+        size -
+        padding;
+
+    const maxY =
+        area.clientHeight -
+        size -
+        padding;
+
+
+    fakeTarget.style.left =
+        (
+            padding +
+            Math.random() *
+            maxX
+        ) + "px";
+
+
+    fakeTarget.style.top =
+        (
+            padding +
+            Math.random() *
+            maxY
+        ) + "px";
+
+
+    if (
+        round >= 6
+    ) {
+
+        fakeTarget.classList.add(
+            "moving"
+        );
+
+    }
+
+
+    fakeTarget.addEventListener(
+        "click",
+        hitFake
+    );
+
+
+    area.appendChild(
+        fakeTarget
+    );
+
+}
+
+
+/* =========================================================
+   HIT REAL
+========================================================= */
+
+function hitTarget(event) {
+
+    event.stopPropagation();
+
+    clearTimeout(
+        targetTimeout
+    );
+
+
+    const reaction =
+        (
+            performance.now() -
+            roundStart
+        ) / 1000;
+
+
+    reactionTimes.push(
+        reaction
+    );
+
+
+    /*
+        Faster reaction = higher score.
+    */
+
+    let points =
+        Math.max(
+            50,
+            Math.round(
+                500 -
+                reaction * 180
+            )
+        );
+
+
+    /*
+        Bonus for difficult rounds.
+    */
+
+    points +=
+        round * 25;
+
+
+    score += points;
+
+
+    hitSound();
+
+
+    document
+        .getElementById(
+            "gameArea"
+        )
+        .classList.add(
+            "flash"
+        );
+
+
+    setTimeout(
+        () =>
+            document
+            .getElementById(
+                "gameArea"
+            )
+            .classList.remove(
+                "flash"
+            ),
+        180
+    );
+
+
+    setTimeout(
+        nextRound,
+        180
+    );
+
+}
+
+
+/* =========================================================
+   HIT FAKE
+========================================================= */
+
+function hitFake(event) {
+
+    event.stopPropagation();
+
+    clearTimeout(
+        targetTimeout
+    );
+
+
+    mistakes++;
+
+    missSound();
+
+
+    document
+        .getElementById(
+            "gameArea"
+        )
+        .classList.add(
+            "shake"
+        );
+
+
+    setTimeout(
+        () =>
+            document
+            .getElementById(
+                "gameArea"
+            )
+            .classList.remove(
+                "shake"
+            ),
+        250
+    );
+
+
+    document
+        .getElementById(
+            "gameMessage"
+        )
+        .textContent =
+        "DECOY DETECTED — MISTAKE";
+
+
+    /*
+        Give the player a very short
+        penalty before continuing.
+    */
+
+    setTimeout(
+        nextRound,
+        400
+    );
+
+}
+
+
+/* =========================================================
+   CLEAR
+========================================================= */
+
+function clearTargets() {
+
+    clearTimeout(
+        targetTimeout
+    );
+
+
+    if (target) {
+
+        target.remove();
+
+        target = null;
+
+    }
+
+
+    if (fakeTarget) {
+
+        fakeTarget.remove();
+
+        fakeTarget = null;
+
+    }
+
+}
+
+
+/* =========================================================
+   HUD
+========================================================= */
+
+function updateHUD() {
+
+    document
+        .getElementById(
+            "round"
+        )
+        .textContent =
+        Math.min(
+            round,
+            TOTAL_ROUNDS
+        ) +
+        " / " +
+        TOTAL_ROUNDS;
+
+
+    document
+        .getElementById(
+            "score"
+        )
+        .textContent =
+        score;
+
+
+    document
+        .getElementById(
+            "mistakes"
+        )
+        .textContent =
+        mistakes;
+
+}
+
+
+/* =========================================================
+   CONTINUOUS HUD UPDATE
+========================================================= */
+
+setInterval(
+    updateHUD,
+    50
+);
+
+
+/* =========================================================
+   FINISH
+========================================================= */
+
+function finishGame() {
+
+    clearInterval(
+        timerInterval
+    );
+
+    clearTargets();
+
+
+    const averageReaction =
+        reactionTimes.length
+            ? reactionTimes.reduce(
+                (a, b) => a + b,
+                0
+              ) /
+              reactionTimes.length
+            : 99;
+
+
+    const accuracy =
+        Math.max(
+            0,
+            Math.round(
+                (
+                    TOTAL_ROUNDS -
+                    mistakes
+                ) /
+                TOTAL_ROUNDS *
+                100
+            )
+        );
+
+
+    document
+        .getElementById(
+            "finalScore"
+        )
+        .textContent =
+        score;
+
+
+    document
+        .getElementById(
+            "accuracy"
+        )
+        .textContent =
+        accuracy + "%";
+
+
+    document
+        .getElementById(
+            "reaction"
+        )
+        .textContent =
+        averageReaction
+        .toFixed(2) +
+        "s";
+
+
+    document
+        .getElementById(
+            "finalMistakes"
+        )
+        .textContent =
+        mistakes;
+
+
+    /*
+        Generate a code based on:
+        score
+        reaction
+        mistakes
+    */
+
+    const code =
+        generateCode(
+            score,
+            averageReaction,
+            mistakes
+        );
+
+
+    document
+        .getElementById(
+            "generatedCode"
+        )
+        .textContent =
+        code;
+
+
+    localStorage.setItem(
+        "project19GameCode",
+        code
+    );
+
+
+    document
+        .getElementById(
+            "game"
+        )
+        .classList.add(
+            "hidden"
+        );
+
+
+    document
+        .getElementById(
+            "result"
+        )
+        .classList.remove(
+            "hidden"
+        );
+
+
+    successSound();
+
+}
+
+
+/* =========================================================
+   CODE GENERATOR
+========================================================= */
+
+function generateCode(
+    score,
+    reaction,
+    mistakes
+) {
+
+    /*
+        Mix the player's performance
+        into a deterministic 4-character code.
+    */
+
+    let value =
+        Math.floor(
+            score * 7 +
+            reaction * 431 +
+            mistakes * 919
+        );
+
+
+    value =
+        Math.abs(value);
+
+
+    const characters =
+        "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+
+    let code = "";
+
+
+    for (
+        let i = 0;
+        i < 4;
+        i++
+    ) {
+
+        value =
+            (
+                value * 37 +
+                19
+            ) % 100000;
+
+
+        code +=
+            characters[
+                value %
+                characters.length
+            ];
+
+    }
+
+
+    return code;
+
+}
+
+</script>
+
+</body>
+</html>
+```
